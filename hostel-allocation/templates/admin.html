@@ -1,0 +1,208 @@
+<!-- templates/admin.html -->
+<!-- Admin dashboard -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+    <span class="brand">🏠 Hostel Allocation</span>
+    <a href="/">Home</a>
+    <a href="/register">Student</a>
+    <a href="/admin">Admin</a>
+</nav>
+
+<div class="container">
+
+    <h1>Admin Dashboard</h1>
+
+    <!-- ── STAT BOXES ── -->
+    <div class="stats">
+        <div class="stat-box">
+            <div class="number">{{ rooms | length }}</div>
+            <div class="label">Total Rooms</div>
+        </div>
+        <div class="stat-box">
+            <div class="number">{{ students | length }}</div>
+            <div class="label">Total Students</div>
+        </div>
+        <div class="stat-box">
+            <div class="number">{{ waiting | length }}</div>
+            <div class="label">Waiting List</div>
+        </div>
+    </div>
+
+    <!-- ── RUN ALLOCATION BUTTON ── -->
+    <div class="card" style="background:#eafaf1; border-left:4px solid #1abc9c;">
+        <h2 style="margin-top:0;">🧠 Run Greedy Allocation</h2>
+        <p style="font-size:14px; color:#555; margin-bottom:16px;">
+            Allocates rooms to all <strong>pending</strong> students
+            using the Greedy Algorithm (senior students first).
+        </p>
+        <a href="/allocate" class="btn btn-green">
+            ▶ Run Allocation Now
+        </a>
+        &nbsp;
+        <a href="/result" class="btn btn-blue">
+            📊 View Results
+        </a>
+    </div>
+
+    <!-- ── ADD ROOM FORM ── -->
+    <div class="card">
+        <h2 style="margin-top:0;">➕ Add New Room</h2>
+        <form method="POST" action="/add_room">
+
+            <!-- Room Number -->
+            <label>Room Number</label>
+            <input type="text" name="room_no"
+                   placeholder="e.g. C101" required>
+
+            <!-- Room Type -->
+            <label>Room Type</label>
+            <select name="room_type" required>
+                <option value="">-- Select Type --</option>
+                <option value="AC">AC</option>
+                <option value="Non-AC">Non-AC</option>
+            </select>
+
+            <!-- Capacity -->
+            <label>Capacity</label>
+            <input type="number" name="capacity"
+                   placeholder="e.g. 3" min="1" max="10" required>
+
+            <button type="submit" class="btn btn-green">
+                Add Room
+            </button>
+        </form>
+    </div>
+
+    <!-- ── ALL ROOMS TABLE ── -->
+    <div class="card">
+        <h2 style="margin-top:0;">🛏️ All Rooms</h2>
+
+        {% if rooms %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Room No</th>
+                    <th>Type</th>
+                    <th>Capacity</th>
+                    <th>Occupied</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for room in rooms %}
+                <tr>
+                    <td><strong>{{ room.room_no }}</strong></td>
+                    <td>
+                        <!-- Badge color based on type -->
+                        {% if room.room_type == 'AC' %}
+                            <span class="badge badge-blue">AC</span>
+                        {% else %}
+                            <span class="badge badge-yellow">Non-AC</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ room.capacity }}</td>
+                    <td>{{ room.occupied }}</td>
+                    <td>
+                        {% if room.occupied >= room.capacity %}
+                            <span class="badge badge-red">Full</span>
+                        {% else %}
+                            <span class="badge badge-green">
+                                {{ room.capacity - room.occupied }} seats left
+                            </span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+            <p style="color:#777;">No rooms added yet.</p>
+        {% endif %}
+    </div>
+
+    <!-- ── ALL STUDENTS TABLE ── -->
+    <div class="card">
+        <h2 style="margin-top:0;">🎓 All Students</h2>
+
+        {% if students %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Roll No</th>
+                    <th>Year</th>
+                    <th>Preference</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in students %}
+                <tr>
+                    <td>{{ s.name }}</td>
+                    <td>{{ s.roll_no }}</td>
+                    <td>Year {{ s.year }}</td>
+                    <td>
+                        {% if s.preference == 'AC' %}
+                            <span class="badge badge-blue">AC</span>
+                        {% else %}
+                            <span class="badge badge-yellow">Non-AC</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if s.status == 'allocated' %}
+                            <span class="badge badge-green">Allocated</span>
+                        {% elif s.status == 'waiting' %}
+                            <span class="badge badge-red">Waiting</span>
+                        {% else %}
+                            <span class="badge badge-yellow">Pending</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+            <p style="color:#777;">No students registered yet.</p>
+        {% endif %}
+    </div>
+
+    <!-- ── WAITING LIST ── -->
+    {% if waiting %}
+    <div class="card" style="border-left:4px solid #e74c3c;">
+        <h2 style="margin-top:0; color:#e74c3c;">⏳ Waiting List</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Roll No</th>
+                    <th>Year</th>
+                    <th>Preference</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for w in waiting %}
+                <tr>
+                    <td>{{ w.name }}</td>
+                    <td>{{ w.roll_no }}</td>
+                    <td>Year {{ w.year }}</td>
+                    <td>{{ w.preference }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+
+</div>
+</body>
+</html>

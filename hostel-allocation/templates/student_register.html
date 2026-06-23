@@ -1,0 +1,84 @@
+<!-- templates/student_register.html -->
+<!-- Student registration form -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Student Registration</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+    <span class="brand">🏠 Hostel Allocation</span>
+    <a href="/">Home</a>
+    <a href="/register">Student</a>
+    <a href="/admin">Admin</a>
+</nav>
+
+<div class="container">
+
+    <h1>Student Registration</h1>
+
+    <!-- Show success or error message -->
+    {% if message %}
+        <div class="message {{ 'success' if '✅' in message else 'error' }}">
+            {{ message }}
+        </div>
+    {% endif %}
+
+    <!-- REGISTRATION FORM -->
+    <div class="card">
+        <form method="POST" action="/register">
+
+            <!-- Full Name -->
+            <label>Full Name</label>
+            <input type="text" name="name" placeholder="e.g. Rahul Sharma" required>
+
+            <!-- Roll Number -->
+            <label>Roll Number</label>
+            <input type="text" name="roll_no" placeholder="e.g. 2200123" required>
+
+            <!-- Year -->
+            <label>Year</label>
+            <select name="year" required>
+                <option value="">-- Select Year --</option>
+                <option value="4">4th Year (Highest Priority)</option>
+                <option value="3">3rd Year</option>
+                <option value="2">2nd Year</option>
+                <option value="1">1st Year (Lowest Priority)</option>
+            </select>
+
+            <!-- Room Preference -->
+            <label>Room Preference</label>
+            <select name="preference" required>
+                <option value="">-- Select Preference --</option>
+                <option value="AC">AC Room</option>
+                <option value="Non-AC">Non-AC Room</option>
+            </select>
+
+            <!-- Submit -->
+            <button type="submit" class="btn btn-green">
+                Register →
+            </button>
+
+        </form>
+    </div>
+
+    <!-- Info box -->
+    <div class="card" style="background:#eafaf1; border-left: 4px solid #1abc9c;">
+        <strong>ℹ️ How allocation works:</strong>
+        <ul style="margin-top:10px; padding-left:20px; font-size:14px; color:#555;">
+            <li>Register with your preferences</li>
+            <li>Admin runs the allocation</li>
+            <li>Senior students get higher priority</li>
+            <li>First available matching room is assigned</li>
+            <li>If no room available → you go to waiting list</li>
+        </ul>
+    </div>
+
+</div>
+</body>
+</html>

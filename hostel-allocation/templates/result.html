@@ -1,0 +1,171 @@
+<!-- templates/result.html -->
+<!-- Allocation results page -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Allocation Results</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+    <span class="brand">🏠 Hostel Allocation</span>
+    <a href="/">Home</a>
+    <a href="/register">Student</a>
+    <a href="/admin">Admin</a>
+</nav>
+
+<div class="container">
+
+    <h1>📊 Allocation Results</h1>
+
+    <!-- ── STAT BOXES ── -->
+    <div class="stats">
+        <div class="stat-box">
+            <div class="number">{{ allocations | length }}</div>
+            <div class="label">Allocated</div>
+        </div>
+        <div class="stat-box">
+            <div class="number">{{ waiting | length }}</div>
+            <div class="label">Waiting</div>
+        </div>
+        <div class="stat-box">
+            <!-- Count rooms that still have space -->
+            <div class="number">
+                {{ rooms | selectattr('remaining', 'gt', 0) | list | length }}
+            </div>
+            <div class="label">Rooms Available</div>
+        </div>
+    </div>
+
+    <!-- ── ALLOCATED STUDENTS ── -->
+    <div class="card">
+        <h2 style="margin-top:0;">✅ Allocated Students</h2>
+
+        {% if allocations %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Roll No</th>
+                    <th>Year</th>
+                    <th>Preference</th>
+                    <th>Room No</th>
+                    <th>Room Type</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for a in allocations %}
+                <tr>
+                    <td>{{ a.name }}</td>
+                    <td>{{ a.roll_no }}</td>
+                    <td>Year {{ a.year }}</td>
+                    <td>
+                        {% if a.preference == 'AC' %}
+                            <span class="badge badge-blue">AC</span>
+                        {% else %}
+                            <span class="badge badge-yellow">Non-AC</span>
+                        {% endif %}
+                    </td>
+                    <td><strong>{{ a.room_no }}</strong></td>
+                    <td>
+                        {% if a.room_type == 'AC' %}
+                            <span class="badge badge-blue">AC</span>
+                        {% else %}
+                            <span class="badge badge-yellow">Non-AC</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+            <p style="color:#777;">
+                No allocations yet.
+                <a href="/allocate">Run allocation</a>
+            </p>
+        {% endif %}
+    </div>
+
+    <!-- ── ROOM CAPACITY STATUS ── -->
+    <div class="card">
+        <h2 style="margin-top:0;">🛏️ Room Capacity Status</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Room No</th>
+                    <th>Type</th>
+                    <th>Capacity</th>
+                    <th>Occupied</th>
+                    <th>Remaining</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in rooms %}
+                <tr>
+                    <td><strong>{{ r.room_no }}</strong></td>
+                    <td>
+                        {% if r.room_type == 'AC' %}
+                            <span class="badge badge-blue">AC</span>
+                        {% else %}
+                            <span class="badge badge-yellow">Non-AC</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ r.capacity }}</td>
+                    <td>{{ r.occupied }}</td>
+                    <td>
+                        {% if r.remaining == 0 %}
+                            <span class="badge badge-red">Full</span>
+                        {% else %}
+                            <span class="badge badge-green">
+                                {{ r.remaining }} left
+                            </span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ── WAITING LIST ── -->
+    {% if waiting %}
+    <div class="card" style="border-left:4px solid #e74c3c;">
+        <h2 style="margin-top:0; color:#e74c3c;">⏳ Waiting List</h2>
+        <p style="font-size:13px; color:#777; margin-bottom:12px;">
+            These students could not be allocated — no matching room available.
+        </p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Roll No</th>
+                    <th>Year</th>
+                    <th>Preference</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for w in waiting %}
+                <tr>
+                    <td>{{ w.name }}</td>
+                    <td>{{ w.roll_no }}</td>
+                    <td>Year {{ w.year }}</td>
+                    <td>{{ w.preference }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+
+    <!-- ── BACK BUTTON ── -->
+    <div style="margin-bottom:40px;">
+        <a href="/admin" class="btn btn-blue">← Back to Admin</a>
+    </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!-- templates/index.html -->
+<!-- Home page — choose Student or Admin -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Hostel Allocation System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+    <span class="brand">🏠 Hostel Allocation</span>
+    <a href="/">Home</a>
+    <a href="/register">Student</a>
+    <a href="/admin">Admin</a>
+</nav>
+
+<!-- MAIN CONTENT -->
+<div class="container">
+
+    <h1>Smart Hostel Room Allocation System</h1>
+    <p style="color:#777; margin-bottom:10px;">
+        Automatically allocates rooms using <strong>Greedy Algorithm</strong>
+        based on preference and student year.
+    </p>
+
+    <!-- TWO CARDS — Student and Admin -->
+    <div class="home-grid">
+
+        <!-- Student Card -->
+        <a href="/register" class="home-card">
+            <div class="icon">🎓</div>
+            <h3>Student</h3>
+            <p>Register and select your room preference (AC / Non-AC)</p>
+        </a>
+
+        <!-- Admin Card -->
+        <a href="/admin" class="home-card">
+            <div class="icon">🛠️</div>
+            <h3>Admin</h3>
+            <p>Add rooms, view students, and run room allocation</p>
+        </a>
+
+    </div>
+</div>
+
+</body>
+</html>
